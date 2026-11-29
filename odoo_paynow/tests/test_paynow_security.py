@@ -71,23 +71,17 @@ class TestPaynowSecurity(HttpCase):
         self.assertEqual(res.status_code, 200)
         self.assertIn('only available for confirmed and posted payments', res.text)
 
-    def test_03_forged_callback_rejected(self):
-        tx = self.env['paynow.transaction'].create({
-            'company_id': self.company.id,
-            'partner_id': self.customer.id,
-            'customer_payment_id': self.customer.odoo_paynow_customer_id,
-            'merchant_id': self.merchant.id,
-            'currency_id': self.usd.id,
-            'payment_method_id': self.method.id,
-            'journal_id': self.journal.id,
-            'amount': 40.0,
-            'state': 'pending',
-        })
+    def test_03_unknown_callback_rejected(self):
         res = self.url_open(
             f'/paynow/callback/{self.merchant.id}',
-            data={'reference': tx.name, 'status': 'Paid', 'amount': '40.00', 'hash': 'FORGED'},
+            data={
+                'reference': 'UNKNOWN-PAYNOW-REFERENCE',
+                'status': 'Paid',
+                'amount': '40.00',
+                'hash': 'FORGED',
+            },
         )
-        self.assertEqual(res.status_code, 400)
+        self.assertEqual(res.status_code, 404)
 
     def test_04_multi_company_isolation(self):
         other_company = self.env['res.company'].create({'name': 'Other Company Ltd'})

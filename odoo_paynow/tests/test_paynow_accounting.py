@@ -96,6 +96,7 @@ class TestPaynowAccounting(TransactionCase):
         return data
 
     def test_01_ecocash_payment_and_idempotent_callback(self):
+        payments_before = self.env['account.payment'].search_count([])
         tx = self.env['paynow.transaction'].create({
             'company_id': self.company.id,
             'partner_id': self.customer.id,
@@ -150,6 +151,21 @@ class TestPaynowAccounting(TransactionCase):
         self.assertEqual(tx.payment_id.currency_id, self.usd)
         self.assertEqual(tx.payment_id.amount, 100.0)
         self.assertTrue(tx.receipt_number)
+        self.assertEqual(self.env['account.payment'].search_count([]), payments_before + 1)
+
+        payment_move = tx.payment_id.move_id
+        self.assertEqual(payment_move.state, 'posted')
+        self.assertEqual(payment_move.journal_id, self.ecocash_journal)
+        self.assertEqual(sum(payment_move.line_ids.mapped('debit')), 100.0)
+        self.assertEqual(sum(payment_move.line_ids.mapped('credit')), 100.0)
+        self.assertTrue(payment_move.line_ids.filtered(
+            lambda line: line.account_id == self.clearing_account and line.debit == 100.0
+        ))
+        self.assertTrue(payment_move.line_ids.filtered(
+            lambda line: line.account_id == tx.payment_id.destination_account_id
+            and line.partner_id == self.customer
+            and line.credit == 100.0
+        ))
 
         # Settlement & fee accounting: Gross 100, Fee 2, Net 98
         settlement = self.env['paynow.settlement'].create({
@@ -287,12 +303,14 @@ class TestPaynowAccounting(TransactionCase):
 
     def test_06_auto_provision_journals_and_mappings(self):
         self.env['paynow.journal.mapping']._ensure_default_journals_and_mappings(self.company)
-        expected_codes = {'ECOU', 'ECOZ', 'ONEU', 'BNKU', 'BNKZ'}
+        expected_names = {
+            'EcoCash USD', 'EcoCash ZWG', 'OneMoney USD', 'Bank USD', 'Bank ZWG',
+        }
         journals = self.env['account.journal'].search([
             ('company_id', '=', self.company.id),
-            ('code', 'in', list(expected_codes)),
+            ('name', 'in', list(expected_names)),
         ])
-        self.assertEqual(set(journals.mapped('code')), expected_codes)
+        self.assertEqual(set(journals.mapped('name')), expected_names)
         for journal in journals:
             self.assertTrue(journal.inbound_payment_method_line_ids.mapped('payment_account_id'))
             self.assertTrue(journal.outbound_payment_method_line_ids.mapped('payment_account_id'))
@@ -455,3 +473,11 @@ class TestPaynowAccounting(TransactionCase):
             return_value=self._signed_payload({'status': 'Ok', 'pollurl': 'https://paynow.test/poll'}),
         ), self.assertRaises(PaynowError):
             tx_missing_url.action_initiate_paynow(base_url='https://example.com')
+
+    def test_11_manifest_has_only_standard_odoo_dependencies(self):
+        module = self.env['ir.module.module'].search([('name', '=', 'odoo_paynow')], limit=1)
+        self.assertTrue(module)
+        self.assertEqual(
+            set(module.dependencies_id.mapped('name')),
+            {'base', 'contacts', 'account', 'mail', 'portal', 'website'},
+        )
