@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+venv/
+.venv/
+ENV/
+env/
+
+# Environment & Secrets
+.env
+.env.*
+*.pem
+*.key
+*.crt
+*credentials*
+*secrets*
+!docs/SECURITY.md
+
+# Odoo & Databases
+*.log
+*.sql
+*.dump
+*.bak
+*.zip
+odoo.conf
+*.conf
+filestore/
+
+# IDE & OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Testing & Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+*.xml.bak
+temp/
+tmp/

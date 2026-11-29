@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_paynow_settlement_list" model="ir.ui.view">
+        <field name="name">paynow.settlement.list</field>
+        <field name="model">paynow.settlement</field>
+        <field name="arch" type="xml">
+            <list string="Paynow Bank Settlements">
+                <field name="name"/>
+                <field name="settlement_date"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="merchant_id"/>
+                <field name="bank_journal_id"/>
+                <field name="currency_id"/>
+                <field name="gross_amount"/>
+                <field name="fee_amount"/>
+                <field name="net_amount"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_paynow_settlement_form" model="ir.ui.view">
+        <field name="name">paynow.settlement.form</field>
+        <field name="model">paynow.settlement</field>
+        <field name="arch" type="xml">
+            <form string="Paynow Bank Settlement">
+                <header>
+                    <button name="action_match_statement_csv"
+                            type="object"
+                            string="Match Statement CSV"
+                            class="btn-secondary"
+                            groups="odoo_paynow.group_paynow_manager"
+                            invisible="state != 'draft' or not statement_file"/>
+                    <button name="action_post_settlement"
+                            type="object"
+                            string="Post &amp; Reconcile Settlement"
+                            class="btn-primary"
+                            groups="odoo_paynow.group_paynow_manager"
+                            invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,posted,reconciled"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="merchant_id"/>
+                            <field name="currency_id"/>
+                            <field name="settlement_date"/>
+                            <field name="bank_reference"/>
+                            <field name="statement_file" filename="statement_filename"/>
+                            <field name="statement_filename" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="bank_journal_id"/>
+                            <field name="clearing_account_id"/>
+                            <field name="fee_account_id"/>
+                            <field name="gross_amount"/>
+                            <field name="fee_amount"/>
+                            <field name="net_amount"/>
+                            <field name="move_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Settled Transactions">
+                            <field name="transaction_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="partner_id"/>
+                                    <field name="paynow_reference"/>
+                                    <field name="amount"/>
+                                    <field name="currency_id"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_paynow_settlement" model="ir.actions.act_window">
+        <field name="name">Reconciliation &amp; Settlements</field>
+        <field name="res_model">paynow.settlement</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="website_menu_paynow_pay" model="website.menu">
+            <field name="name">Make Payment</field>
+            <field name="url">/paynow/pay</field>
+            <field name="parent_id" ref="website.main_menu"/>
+            <field name="sequence" type="int">55</field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_paynow_transaction_search" model="ir.ui.view">
+        <field name="name">paynow.transaction.search</field>
+        <field name="model">paynow.transaction</field>
+        <field name="arch" type="xml">
+            <search string="Search Paynow Transactions">
+                <field name="name"/>
+                <field name="customer_payment_id"/>
+                <field name="partner_id"/>
+                <field name="paynow_reference"/>
+                <field name="payment_id"/>
+                <field name="currency_id"/>
+                <field name="payment_method_id"/>
+                <field name="journal_id"/>
+                <filter string="Posted" name="posted" domain="[('state', '=', 'posted')]"/>
+                <filter string="Pending" name="pending" domain="[('state', 'in', ('initiated', 'pending'))]"/>
+                <filter string="Requires Review" name="requires_review" domain="[('state', '=', 'requires_review')]"/>
+                <filter string="Failed / Cancelled" name="failed" domain="[('state', 'in', ('failed', 'cancelled', 'expired'))]"/>
+                <filter string="Unsettled" name="unsettled" domain="[('state', '=', 'posted'), ('is_settled', '=', False)]"/>
+                <separator/>
+                <filter string="Currency" name="group_currency" context="{'group_by': 'currency_id'}"/>
+                <filter string="Payment Method" name="group_method" context="{'group_by': 'payment_method_id'}"/>
+                <filter string="Journal" name="group_journal" context="{'group_by': 'journal_id'}"/>
+                <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                <filter string="Company" name="group_company" context="{'group_by': 'company_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_paynow_transaction_list" model="ir.ui.view">
+        <field name="name">paynow.transaction.list</field>
+        <field name="model">paynow.transaction</field>
+        <field name="arch" type="xml">
+            <list string="Paynow Transactions"
+                  decoration-success="state == 'posted'"
+                  decoration-warning="state in ('pending', 'initiated', 'confirmed')"
+                  decoration-danger="state in ('failed', 'requires_review')"
+                  decoration-muted="state in ('cancelled', 'expired')">
+                <field name="name"/>
+                <field name="create_date" string="Date"/>
+                <field name="customer_payment_id"/>
+                <field name="partner_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="payment_method_id"/>
+                <field name="journal_id"/>
+                <field name="amount" sum="Total (Split by Currency)"/>
+                <field name="currency_id"/>
+                <field name="paynow_reference"/>
+                <field name="payment_id"/>
+                <field name="is_settled"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_paynow_transaction_form" model="ir.ui.view">
+        <field name="name">paynow.transaction.form</field>
+        <field name="model">paynow.transaction</field>
+        <field name="arch" type="xml">
+            <form string="Paynow Transaction">
+                <header>
+                    <button name="action_poll_status"
+                            type="object"
+                            string="Poll Paynow Status"
+                            class="btn-primary"
+                            invisible="state not in ('initiated', 'pending') or not poll_url"/>
+                    <button name="action_retry_posting"
+                            type="object"
+                            string="Retry Accounting Posting"
+                            class="btn-warning"
+                            groups="odoo_paynow.group_paynow_manager"
+                            invisible="state != 'requires_review'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,pending,confirmed,posted"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Customer &amp; Amount">
+                            <field name="partner_id"/>
+                            <field name="customer_payment_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="amount"/>
+                            <field name="currency_id"/>
+                            <field name="description"/>
+                        </group>
+                        <group string="Gateway &amp; Accounting">
+                            <field name="merchant_id"/>
+                            <field name="payment_method_id"/>
+                            <field name="journal_id"/>
+                            <field name="clearing_account_id"/>
+                            <field name="payment_id"/>
+                            <field name="invoice_id"/>
+                            <field name="settlement_id"/>
+                            <field name="receipt_number"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Paynow Verification">
+                            <group>
+                                <group>
+                                    <field name="paynow_reference"/>
+                                    <field name="paynow_status"/>
+                                    <field name="poll_url" groups="odoo_paynow.group_paynow_manager"/>
+                                    <field name="redirect_url" groups="odoo_paynow.group_paynow_manager"/>
+                                </group>
+                                <group>
+                                    <field name="initiated_at"/>
+                                    <field name="confirmed_at"/>
+                                    <field name="posted_at"/>
+                                    <field name="last_polled_at"/>
+                                    <field name="poll_count"/>
+                                </group>
+                            </group>
+                            <group invisible="not failure_reason">
+                                <field name="failure_reason"/>
+                            </group>
+                        </page>
+                        <page string="Audit Logs">
+                            <field name="log_ids" readonly="1">
+                                <list>
+                                    <field name="create_date"/>
+                                    <field name="event_type"/>
+                                    <field name="status_reported"/>
+                                    <field name="hash_valid"/>
+                                    <field name="message"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_paynow_transaction" model="ir.actions.act_window">
+        <field name="name">Transactions</field>
+        <field name="res_model">paynow.transaction</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_paynow_transaction_search"/>
+        <field name="context">{'search_default_posted': 1}</field>
+    </record>
+
+    <record id="action_paynow_customer_payments" model="ir.actions.act_window">
+        <field name="name">Customer Payments</field>
+        <field name="res_model">paynow.transaction</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', '=', 'posted')]</field>
+        <field name="search_view_id" ref="view_paynow_transaction_search"/>
+    </record>
+</odoo>

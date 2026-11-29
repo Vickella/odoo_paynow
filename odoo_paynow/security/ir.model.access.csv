@@ -1,0 +1,13 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_paynow_payment_method_user,paynow.payment.method.user,model_paynow_payment_method,group_paynow_user,1,0,0,0
+access_paynow_payment_method_manager,paynow.payment.method.manager,model_paynow_payment_method,group_paynow_manager,1,1,1,1
+access_paynow_merchant_user,paynow.merchant.user,model_paynow_merchant,group_paynow_user,1,0,0,0
+access_paynow_merchant_manager,paynow.merchant.manager,model_paynow_merchant,group_paynow_manager,1,1,1,1
+access_paynow_journal_mapping_user,paynow.journal.mapping.user,model_paynow_journal_mapping,group_paynow_user,1,0,0,0
+access_paynow_journal_mapping_manager,paynow.journal.mapping.manager,model_paynow_journal_mapping,group_paynow_manager,1,1,1,1
+access_paynow_transaction_user,paynow.transaction.user,model_paynow_transaction,group_paynow_user,1,0,0,0
+access_paynow_transaction_manager,paynow.transaction.manager,model_paynow_transaction,group_paynow_manager,1,1,1,0
+access_paynow_transaction_log_user,paynow.transaction.log.user,model_paynow_transaction_log,group_paynow_user,1,0,0,0
+access_paynow_transaction_log_manager,paynow.transaction.log.manager,model_paynow_transaction_log,group_paynow_manager,1,0,1,0
+access_paynow_settlement_user,paynow.settlement.user,model_paynow_settlement,group_paynow_user,1,0,0,0
+access_paynow_settlement_manager,paynow.settlement.manager,model_paynow_settlement,group_paynow_manager,1,1,1,1

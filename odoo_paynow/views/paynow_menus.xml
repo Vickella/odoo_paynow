@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_odoo_paynow_root"
+              name="Odoo Paynow"
+              sequence="45"
+              web_icon="odoo_paynow,static/description/icon.png"
+              groups="odoo_paynow.group_paynow_user"/>
+
+    <menuitem id="menu_odoo_paynow_dashboard"
+              name="Dashboard"
+              parent="menu_odoo_paynow_root"
+              action="action_paynow_dashboard"
+              sequence="10"/>
+
+    <menuitem id="menu_odoo_paynow_transactions"
+              name="Transactions"
+              parent="menu_odoo_paynow_root"
+              action="action_paynow_transaction"
+              sequence="20"/>
+
+    <menuitem id="menu_odoo_paynow_customer_payments"
+              name="Customer Payments"
+              parent="menu_odoo_paynow_root"
+              action="action_paynow_customer_payments"
+              sequence="30"/>
+
+    <menuitem id="menu_odoo_paynow_reconciliation"
+              name="Reconciliation"
+              parent="menu_odoo_paynow_root"
+              action="action_paynow_settlement"
+              sequence="40"/>
+
+    <menuitem id="menu_odoo_paynow_reports"
+              name="Reports"
+              parent="menu_odoo_paynow_root"
+              action="action_paynow_unsettled_report"
+              sequence="50"/>
+
+    <menuitem id="menu_odoo_paynow_config"
+              name="Configuration"
+              parent="menu_odoo_paynow_root"
+              sequence="90"
+              groups="odoo_paynow.group_paynow_manager"/>
+
+    <menuitem id="menu_odoo_paynow_merchants"
+              name="Merchant Integrations"
+              parent="menu_odoo_paynow_config"
+              action="action_paynow_merchant"
+              sequence="10"/>
+
+    <menuitem id="menu_odoo_paynow_journal_mapping"
+              name="Journal Mapping"
+              parent="menu_odoo_paynow_config"
+              action="action_paynow_journal_mapping"
+              sequence="20"/>
+
+    <menuitem id="menu_odoo_paynow_methods"
+              name="Payment Methods"
+              parent="menu_odoo_paynow_config"
+              action="action_paynow_payment_method"
+              sequence="30"/>
+
+    <menuitem id="menu_odoo_paynow_settings"
+              name="Settings"
+              parent="menu_odoo_paynow_config"
+              action="action_paynow_settings"
+              sequence="40"/>
+</odoo>

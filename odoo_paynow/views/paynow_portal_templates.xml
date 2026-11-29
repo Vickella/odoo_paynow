@@ -1,0 +1,323 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="header_call_to_action_paynow" inherit_id="website.header_call_to_action" name="Paynow Make Payment Header Button">
+        <xpath expr="//a[@href='/contactus']" position="before">
+            <a href="/paynow/pay" class="btn btn-outline-primary me-2 paynow-header-btn">Make Payment</a>
+        </xpath>
+    </template>
+
+    <template id="paynow_portal_page" name="Paynow Public Payment Portal">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure py-5 paynow-portal-wrap">
+                <div class="container">
+                    <div class="row justify-content-center">
+                        <div class="col-12 col-md-8 col-lg-6">
+                            <div class="card shadow-sm border-0 paynow-card">
+                                <div class="card-header bg-primary text-white py-3">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h4 class="mb-0" t-esc="portal_title"/>
+                                            <small t-esc="company.name"/>
+                                        </div>
+                                        <span class="badge bg-light text-primary">Paynow Zimbabwe</span>
+                                    </div>
+                                </div>
+                                <div class="card-body p-4">
+                                    <t t-if="error">
+                                        <div class="alert alert-danger" role="alert">
+                                            <i class="fa fa-exclamation-triangle me-2"/>
+                                            <t t-esc="error"/>
+                                        </div>
+                                    </t>
+
+                                    <t t-if="not currencies or not payment_methods">
+                                        <div class="alert alert-warning mb-0">
+                                            Online Paynow payments are not currently configured for this company.
+                                        </div>
+                                    </t>
+                                    <t t-else="">
+                                        <form action="/paynow/pay/submit" method="post" class="paynow-payment-form">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                                            <div class="mb-3">
+                                                <label for="customer_payment_id" class="form-label fw-semibold">
+                                                    Customer Payment ID <span class="text-danger">*</span>
+                                                </label>
+                                                <input type="text"
+                                                       id="customer_payment_id"
+                                                       name="customer_payment_id"
+                                                       class="form-control form-control-lg text-uppercase"
+                                                       maxlength="8"
+                                                       minlength="8"
+                                                       pattern="[A-Z][0-9]{6}[A-Z]"
+                                                       title="8 characters: one letter, six digits, and one letter (e.g. R127645T)"
+                                                       required="required"
+                                                       placeholder="e.g. R127645T"
+                                                       t-att-value="prefill_cid or ''"/>
+                                                <div class="form-text">Enter your 8-character Customer Payment ID.</div>
+                                            </div>
+
+                                            <div class="row">
+                                                <div class="col-7 mb-3">
+                                                    <label for="amount" class="form-label fw-semibold">
+                                                        Amount <span class="text-danger">*</span>
+                                                    </label>
+                                                    <input type="number"
+                                                           id="amount"
+                                                           name="amount"
+                                                           class="form-control form-control-lg"
+                                                           step="0.01"
+                                                           min="0.01"
+                                                           required="required"
+                                                           placeholder="100.00"/>
+                                                </div>
+                                                <div class="col-5 mb-3">
+                                                    <label for="currency_id" class="form-label fw-semibold">
+                                                        Currency <span class="text-danger">*</span>
+                                                    </label>
+                                                    <select id="currency_id" name="currency_id" class="form-select form-select-lg" required="required">
+                                                        <t t-foreach="currencies" t-as="curr">
+                                                            <option t-att-value="curr.id" t-esc="curr.name"/>
+                                                        </t>
+                                                    </select>
+                                                </div>
+                                            </div>
+
+                                            <div class="mb-3">
+                                                <label for="payment_method_id" class="form-label fw-semibold">
+                                                    Payment Method <span class="text-danger">*</span>
+                                                </label>
+                                                <select id="payment_method_id" name="payment_method_id" class="form-select form-select-lg" required="required">
+                                                    <t t-foreach="payment_methods" t-as="pm">
+                                                        <option t-att-value="pm.id"
+                                                                t-att-data-requires-mobile="'1' if pm.requires_mobile else '0'"
+                                                                t-att-data-requires-email="'1' if pm.requires_email else '0'"
+                                                                t-att-data-instructions="pm.instructions or ''"
+                                                                t-esc="pm.name"/>
+                                                    </t>
+                                                </select>
+                                                <div id="paynow-method-instructions" class="form-text text-muted mt-1"/>
+                                            </div>
+
+                                            <div class="mb-3" id="paynow-mobile-group">
+                                                <label for="payer_phone" class="form-label fw-semibold">
+                                                    Mobile Number
+                                                </label>
+                                                <input type="tel"
+                                                       id="payer_phone"
+                                                       name="payer_phone"
+                                                       class="form-control"
+                                                       maxlength="10"
+                                                       minlength="10"
+                                                       pattern="07[0-9]{8}"
+                                                       inputmode="numeric"
+                                                       title="Enter a valid 10-digit Zimbabwe mobile number (e.g. 0771234567)"
+                                                       placeholder="0771234567"/>
+                                            </div>
+
+                                            <div class="mb-3" id="paynow-email-group">
+                                                <label for="payer_email" class="form-label fw-semibold">
+                                                    Email Address
+                                                </label>
+                                                <input type="email"
+                                                       id="payer_email"
+                                                       name="payer_email"
+                                                       class="form-control"
+                                                       placeholder="you@example.com"/>
+                                            </div>
+
+                                            <div class="mb-4">
+                                                <label for="description" class="form-label fw-semibold">
+                                                    Payment Description
+                                                </label>
+                                                <input type="text"
+                                                       id="description"
+                                                       name="description"
+                                                       class="form-control"
+                                                       maxlength="120"
+                                                       placeholder="Account Payment"/>
+                                            </div>
+
+                                            <button type="submit" class="btn btn-primary btn-lg w-100 paynow-submit-btn">
+                                                PROCEED TO PAY
+                                            </button>
+                                        </form>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="paynow_invoice_page" name="Paynow Invoice Payment Page">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure py-5 paynow-portal-wrap">
+                <div class="container">
+                    <div class="row justify-content-center">
+                        <div class="col-12 col-md-8 col-lg-6">
+                            <div class="card shadow-sm border-0">
+                                <div class="card-header bg-primary text-white py-3">
+                                    <h4 class="mb-0">Pay Invoice <t t-esc="invoice.name"/></h4>
+                                    <small t-esc="company.name"/>
+                                </div>
+                                <div class="card-body p-4">
+                                    <t t-if="error">
+                                        <div class="alert alert-danger" t-esc="error"/>
+                                    </t>
+                                    <div class="mb-3 p-3 bg-light rounded">
+                                        <div class="d-flex justify-content-between">
+                                            <span>Amount Due:</span>
+                                            <strong t-esc="'%.2f %s' % (invoice.amount_residual, invoice.currency_id.name)"/>
+                                        </div>
+                                    </div>
+                                    <form t-attf-action="/paynow/invoice/#{token}/submit" method="post" class="paynow-payment-form">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold">Payment Amount (<t t-esc="invoice.currency_id.name"/>)</label>
+                                            <input type="number" name="amount" class="form-control form-control-lg"
+                                                   step="0.01" min="0.01" required="required"
+                                                   t-att-value="'%.2f' % invoice.amount_residual"/>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold">Payment Method</label>
+                                            <select id="payment_method_id" name="payment_method_id" class="form-select form-select-lg" required="required">
+                                                <t t-foreach="payment_methods" t-as="pm">
+                                                    <option t-att-value="pm.id"
+                                                            t-att-data-requires-mobile="'1' if pm.requires_mobile else '0'"
+                                                            t-att-data-requires-email="'1' if pm.requires_email else '0'"
+                                                             t-att-data-instructions="pm.instructions or ''"
+                                                            t-esc="pm.name"/>
+                                                </t>
+                                            </select>
+                                            <div id="paynow-method-instructions" class="form-text text-muted mt-1"/>
+                                        </div>
+                                        <div class="mb-3" id="paynow-mobile-group">
+                                            <label class="form-label fw-semibold">Mobile Number</label>
+                                            <input type="tel" id="payer_phone" name="payer_phone" class="form-control"
+                                                   maxlength="10" minlength="10" pattern="07[0-9]{8}" inputmode="numeric"
+                                                   title="Enter a valid 10-digit Zimbabwe mobile number (e.g. 0771234567)"
+                                                   placeholder="0771234567"/>
+                                        </div>
+                                        <div class="mb-4" id="paynow-email-group">
+                                            <label class="form-label fw-semibold">Email Address</label>
+                                            <input type="email" id="payer_email" name="payer_email" class="form-control" placeholder="you@example.com"/>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary btn-lg w-100 paynow-submit-btn">
+                                            PAY INVOICE NOW
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="paynow_status_page" name="Paynow Transaction Status">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure py-5">
+                <div class="container">
+                    <div class="row justify-content-center">
+                        <div class="col-12 col-md-8 col-lg-6">
+                            <div class="card shadow-sm border-0">
+                                <div class="card-header bg-dark text-white py-3">
+                                    <h4 class="mb-0">Payment Status</h4>
+                                    <small t-esc="company.name"/>
+                                </div>
+                                <div class="card-body p-4 text-center">
+                                    <p class="text-muted mb-1">Transaction Reference</p>
+                                    <h5 class="fw-bold mb-3" t-esc="tx.name"/>
+                                    <p class="fs-4 fw-bold mb-3" t-esc="'%.2f %s' % (tx.amount, tx.currency_id.name)"/>
+
+                                    <t t-if="tx.state == 'posted'">
+                                        <div class="alert alert-success">
+                                            <strong>Payment Confirmed &amp; Posted!</strong>
+                                        </div>
+                                        <a t-attf-href="/paynow/receipt/#{tx.access_token}" class="btn btn-success btn-lg w-100">
+                                            View Verified Receipt
+                                        </a>
+                                    </t>
+                                    <t t-elif="tx.state in ('pending', 'initiated', 'confirmed')">
+                                        <div class="alert alert-warning">
+                                            <strong>Payment Pending Confirmation.</strong><br/>
+                                            If you paid via EcoCash or OneMoney, please approve the PIN prompt on your phone.
+                                        </div>
+                                        <a t-attf-href="/paynow/status/#{tx.access_token}" class="btn btn-outline-primary">
+                                            Refresh Status
+                                        </a>
+                                    </t>
+                                    <t t-else="">
+                                        <div class="alert alert-danger">
+                                            <strong>Payment <t t-esc="tx.state.replace('_', ' ').title()"/></strong>
+                                        </div>
+                                        <a href="/paynow/pay" class="btn btn-primary">Try Another Payment</a>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="paynow_receipt_public_page" name="Paynow Verified Public Receipt">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure py-5">
+                <div class="container">
+                    <div class="row justify-content-center">
+                        <div class="col-12 col-md-8 col-lg-6">
+                            <div class="card shadow-sm border-0">
+                                <div class="card-header bg-success text-white py-3 d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h4 class="mb-0">Verified Payment Receipt</h4>
+                                        <small t-esc="company.name"/>
+                                    </div>
+                                    <span class="badge bg-light text-success">PAID</span>
+                                </div>
+                                <div class="card-body p-4">
+                                    <table class="table table-borderless mb-0">
+                                        <tbody>
+                                            <tr><th>Receipt Number</th><td class="text-end fw-bold" t-esc="tx.receipt_number"/></tr>
+                                            <tr><th>Transaction Reference</th><td class="text-end" t-esc="tx.name"/></tr>
+                                            <tr><th>Customer Payment ID</th><td class="text-end fw-bold" t-esc="tx.customer_payment_id"/></tr>
+                                            <tr><th>Payment Date</th><td class="text-end" t-esc="tx.posted_at"/></tr>
+                                            <tr><th>Amount Paid</th><td class="text-end fw-bold fs-5" t-esc="'%.2f %s' % (tx.amount, tx.currency_id.name)"/></tr>
+                                            <tr><th>Payment Method</th><td class="text-end" t-esc="tx.payment_method_id.name"/></tr>
+                                            <tr><th>Paynow Reference</th><td class="text-end" t-esc="tx.paynow_reference or '-'"/></tr>
+                                            <tr><th>Odoo Payment</th><td class="text-end" t-esc="tx.payment_id.name or '-'"/></tr>
+                                            <tr t-if="tx.invoice_id"><th>Invoice</th><td class="text-end" t-esc="tx.invoice_id.name"/></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="paynow_error_page" name="Paynow Portal Error">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure py-5">
+                <div class="container">
+                    <div class="row justify-content-center">
+                        <div class="col-12 col-md-6">
+                            <div class="alert alert-danger text-center p-4">
+                                <h5>Unable to Display Page</h5>
+                                <p class="mb-3" t-esc="message"/>
+                                <a href="/paynow/pay" class="btn btn-primary">Return to Payment Portal</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

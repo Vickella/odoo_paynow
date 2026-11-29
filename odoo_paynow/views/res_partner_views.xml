@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_odoo_paynow" model="ir.ui.view">
+        <field name="name">res.partner.form.odoo.paynow</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_paynow_transactions"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-credit-card"
+                        invisible="odoo_paynow_transaction_count == 0">
+                    <field name="odoo_paynow_transaction_count" widget="statinfo" string="Paynow"/>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='vat']" position="after">
+                <label for="odoo_paynow_customer_id"/>
+                <div class="o_row">
+                    <field name="odoo_paynow_customer_id" readonly="1" class="fw-bold text-primary"/>
+                    <button name="action_regenerate_paynow_customer_id"
+                            type="object"
+                            string="Regenerate"
+                            class="btn-link"
+                            groups="odoo_paynow.group_paynow_manager"
+                            confirm="Are you sure you want to regenerate this Customer Payment ID? The previous ID will no longer work on the portal."/>
+                </div>
+                <field name="odoo_paynow_eligible"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_res_partner_filter_odoo_paynow" model="ir.ui.view">
+        <field name="name">res.partner.select.odoo.paynow</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="odoo_paynow_customer_id" string="Customer Payment ID"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

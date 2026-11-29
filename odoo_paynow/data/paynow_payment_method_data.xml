@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="paynow_method_ecocash" model="paynow.payment.method">
+            <field name="name">EcoCash</field>
+            <field name="code">ecocash</field>
+            <field name="flow_type">express_mobile</field>
+            <field name="paynow_method_code">ecocash</field>
+            <field name="requires_mobile">True</field>
+            <field name="requires_email">False</field>
+            <field name="sequence">10</field>
+            <field name="icon_name">fa-mobile</field>
+            <field name="instructions">Enter your EcoCash mobile number (e.g. 077XXXXXXX) and approve the USSD PIN prompt on your phone.</field>
+        </record>
+
+        <record id="paynow_method_onemoney" model="paynow.payment.method">
+            <field name="name">OneMoney</field>
+            <field name="code">onemoney</field>
+            <field name="flow_type">express_mobile</field>
+            <field name="paynow_method_code">onemoney</field>
+            <field name="requires_mobile">True</field>
+            <field name="requires_email">False</field>
+            <field name="sequence">20</field>
+            <field name="icon_name">fa-mobile</field>
+            <field name="instructions">Enter your OneMoney mobile number (e.g. 071XXXXXXX) and approve the USSD PIN prompt on your phone.</field>
+        </record>
+
+        <record id="paynow_method_bank_card" model="paynow.payment.method">
+            <field name="name">Bank / Card (Paynow Hosted Checkout)</field>
+            <field name="code">bank_card</field>
+            <field name="flow_type">hosted_checkout</field>
+            <field name="paynow_method_code"></field>
+            <field name="requires_mobile">False</field>
+            <field name="requires_email">True</field>
+            <field name="sequence">30</field>
+            <field name="icon_name">fa-credit-card</field>
+            <field name="instructions">You will be redirected to Paynow's secure hosted checkout to complete payment via Visa, Mastercard, ZimSwitch, or other enabled channels.</field>
+        </record>
+    </data>
+</odoo>

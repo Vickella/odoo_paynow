@@ -1,0 +1,8 @@
+.paynow-portal-wrap {
+    background-color: #f8f9fa;
+    min-height: 75vh;
+}
+.paynow-card {
+    border-radius: 0.75rem;
+    overflow: hidden;
+}

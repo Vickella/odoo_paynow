@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_paynow_receipt" model="ir.actions.report">
+        <field name="name">Paynow Payment Receipt</field>
+        <field name="model">paynow.transaction</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">odoo_paynow.report_paynow_receipt_document</field>
+        <field name="report_file">odoo_paynow.report_paynow_receipt_document</field>
+        <field name="binding_model_id" ref="model_paynow_transaction"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

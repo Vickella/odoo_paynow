@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_odoo_paynow" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.odoo.paynow</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='account']" position="inside">
+                <block title="Odoo Paynow Paynow Gateway" name="odoo_paynow_settings">
+                    <setting string="Public Portal Title" help="Heading displayed on the public /paynow/pay portal.">
+                        <field name="odoo_paynow_portal_title"/>
+                    </setting>
+                    <setting string="Portal Rate Limit" help="Maximum portal submissions per IP address per minute.">
+                        <field name="odoo_paynow_rate_limit_max"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_paynow_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="context">{'module': 'account'}</field>
+    </record>
+</odoo>

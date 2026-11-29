@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <record id="module_category_odoo_paynow" model="ir.module.category">
+            <field name="name">Odoo Paynow</field>
+            <field name="description">Manage Odoo Paynow Paynow Payment Gateway</field>
+            <field name="sequence">25</field>
+        </record>
+
+        <record id="res_groups_privilege_odoo_paynow" model="res.groups.privilege">
+            <field name="name">Odoo Paynow</field>
+            <field name="category_id" ref="module_category_odoo_paynow"/>
+            <field name="sequence">25</field>
+        </record>
+
+        <record id="group_paynow_user" model="res.groups">
+            <field name="name">User</field>
+            <field name="privilege_id" ref="res_groups_privilege_odoo_paynow"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <record id="group_paynow_manager" model="res.groups">
+            <field name="name">Manager</field>
+            <field name="privilege_id" ref="res_groups_privilege_odoo_paynow"/>
+            <field name="implied_ids" eval="[(4, ref('group_paynow_user'))]"/>
+            <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        </record>
+
+        <!-- Multi-company isolation rules -->
+        <record id="rule_paynow_merchant_company" model="ir.rule">
+            <field name="name">Paynow Merchant Multi-Company</field>
+            <field name="model_id" ref="model_paynow_merchant"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="rule_paynow_mapping_company" model="ir.rule">
+            <field name="name">Paynow Journal Mapping Multi-Company</field>
+            <field name="model_id" ref="model_paynow_journal_mapping"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="rule_paynow_transaction_company" model="ir.rule">
+            <field name="name">Paynow Transaction Multi-Company</field>
+            <field name="model_id" ref="model_paynow_transaction"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="rule_paynow_settlement_company" model="ir.rule">
+            <field name="name">Paynow Settlement Multi-Company</field>
+            <field name="model_id" ref="model_paynow_settlement"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+    </data>
+</odoo>

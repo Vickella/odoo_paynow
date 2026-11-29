@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_paynow_receipt_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <t t-if="o.state != 'posted'">
+                            <div class="alert alert-warning">
+                                <strong>Notice:</strong> This transaction is not in Posted state and is not a valid paid receipt.
+                            </div>
+                        </t>
+                        <t t-else="">
+                            <h2>Paynow Payment Receipt: <span t-esc="o.receipt_number"/></h2>
+                            <table class="table table-sm mt-4">
+                                <tr><th>Company</th><td t-esc="o.company_id.name"/></tr>
+                                <tr><th>Customer</th><td t-esc="o.partner_id.name"/></tr>
+                                <tr><th>Customer Payment ID</th><td t-esc="o.customer_payment_id"/></tr>
+                                <tr><th>Transaction Reference</th><td t-esc="o.name"/></tr>
+                                <tr><th>Payment Date</th><td t-esc="o.posted_at"/></tr>
+                                <tr><th>Amount</th><td t-esc="'%.2f %s' % (o.amount, o.currency_id.name)"/></tr>
+                                <tr><th>Payment Method</th><td t-esc="o.payment_method_id.name"/></tr>
+                                <tr><th>Paynow Reference</th><td t-esc="o.paynow_reference"/></tr>
+                                <tr><th>Odoo Payment</th><td t-esc="o.payment_id.name"/></tr>
+                                <tr t-if="o.invoice_id"><th>Invoice Reference</th><td t-esc="o.invoice_id.name"/></tr>
+                                <tr><th>Status</th><td>Confirmed &amp; Posted</td></tr>
+                            </table>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
